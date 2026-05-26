@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Q & BW Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --bg:#000000;
+  --panel:#050805;
+  --border:#0f2f0f;
+  --accent:#00ff00;
+  --accent2:#00cc00;
+  --dim:#00bb00;
+  --text:#b0ffb0;
+  --muted:#337733;
+
+  --glow:
+    0 0 18px rgba(0,255,0,0.45),
+    0 0 40px rgba(0,255,0,0.15);
+
+  --glow-sm:
+    0 0 10px rgba(0,255,0,0.3);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  background:#000;
+  color:var(--text);
+
+  font-family:'Rajdhani',sans-serif;
+
+  min-height:100vh;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  padding:12px;
+
+  overflow-x:hidden;
+  overflow-y:auto;
+
+  position:relative;
+}
+
+/* HEX HONEYCOMB BACKGROUND */
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+
+  background-color:#000;
+
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 52 90'%3E%3Cg fill='none' stroke='rgba(0,255,0,0.07)' stroke-width='1'%3E%3Cpath d='M26 1 L50 14.5 L50 41.5 L26 55 L2 41.5 L2 14.5 Z'/%3E%3Cpath d='M26 55 L50 68.5 L50 95.5 L26 109 L2 95.5 L2 68.5 Z'/%3E%3C/g%3E%3C/svg%3E");
+
+  background-size:52px 90px;
+
+  pointer-events:none;
+}
+
+/* CONTAINER */
+
+.container{
+  position:relative;
+  z-index:1;
+
+  width:min(100%, 360px);
+
+  animation:fadeIn .7s ease forwards;
+}
+
+@keyframes fadeIn{
+  from{
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* HEADER */
+
+.header{
+  text-align:center;
+  margin-bottom:12px;
+}
+
+.header .label{
+  font-family:'Share Tech Mono', monospace;
+
+  font-size:10px;
+
+  letter-spacing:3px;
+
+  color:var(--dim);
+
+  text-transform:uppercase;
+
+  margin-bottom:8px;
+}
+
+.header h1{
+  font-size:clamp(34px,8vw,48px);
+
+  font-weight:700;
+
+  letter-spacing:3px;
+
+  color:var(--accent);
+
+  text-shadow:var(--glow);
+
+  line-height:1;
+}
+
+.header h1 span{
+  color:#fff;
+
+  text-shadow:
+    0 0 12px rgba(255,255,255,0.4);
+}
+
+.header .subtitle{
+  margin-top:6px;
+
+  font-size:11px;
+
+  color:var(--dim);
+
+  letter-spacing:2px;
+
+  font-weight:300;
+
+  text-transform:uppercase;
+}
+
+/* CARD */
+
+.card{
+  background:#000000;
+
+  border:1px solid #0d2b0d;
+
+  border-radius:6px;
+
+  padding:16px;
+
+  position:relative;
+
+  box-shadow:
+    0 0 60px rgba(0,255,0,0.04),
+    inset 0 0 40px rgba(0,255,0,0.02);
+}
+
+/* CORNERS */
+
+.corner{
+  position:absolute;
+
+  width:12px;
+  height:12px;
+
+  border-color:var(--accent);
+
+  border-style:solid;
+
+  background:transparent;
+}
+
+.corner-tl{
+  top:-1px;
+  left:-1px;
+  border-width:2px 0 0 2px;
+}
+
+.corner-tr{
+  top:-1px;
+  right:-1px;
+  border-width:2px 2px 0 0;
+}
+
+.corner-bl{
+  bottom:-1px;
+  left:-1px;
+  border-width:0 0 2px 2px;
+}
+
+.corner-br{
+  bottom:-1px;
+  right:-1px;
+  border-width:0 2px 2px 0;
+}
+
+/* FIELD */
+
+.field-group{
+  margin-bottom:14px;
+}
+
+.field-label{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+
+  margin-bottom:6px;
+}
+
+.field-label .name{
+  font-size:11px;
+
+  font-family:'Share Tech Mono', monospace;
+
+  letter-spacing:1px;
+
+  text-transform:uppercase;
+
+  color:var(--dim);
+}
+
+.field-label .full{
+  font-size:11px;
+
+  font-weight:600;
+
+  color:var(--dim);
+}
+
+.input-wrap{
+  position:relative;
+}
+
+/* INPUT */
+
+input[type="number"]{
+  width:100%;
+
+  background:#000;
+
+  border:1px solid #0d2b0d;
+
+  border-radius:6px;
+
+  color:var(--accent);
+
+  font-family:'Share Tech Mono', monospace;
+
+  font-size:clamp(20px,4.8vw,28px);
+
+  padding:11px 74px 11px 12px;
+
+  outline:none;
+
+  text-shadow:
+    0 0 10px rgba(0,255,0,0.6);
+
+  transition:
+    border-color .2s,
+    box-shadow .2s,
+    text-shadow .2s;
+
+  -moz-appearance:textfield;
+
+  caret-color:var(--accent);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{
+  -webkit-appearance:none;
+}
+
+input[type="number"]:focus{
+  border-color:var(--accent);
+
+  box-shadow:var(--glow);
+
+  text-shadow:
+    0 0 16px rgba(0,255,0,0.9);
+}
+
+input::placeholder{
+  color:#0d2b0d;
+  text-shadow:none;
+}
+
+/* COPY BUTTON */
+
+.copy-btn{
+  position:absolute;
+
+  right:8px;
+  top:50%;
+
+  transform:translateY(-50%);
+
+  background:#000;
+
+  border:1px solid #0d2b0d;
+
+  color:var(--accent);
+
+  border-radius:5px;
+
+  padding:6px 8px;
+
+  cursor:pointer;
+
+  font-size:10px;
+
+  font-family:'Share Tech Mono', monospace;
+
+  transition:.2s;
+}
+
+.copy-btn:hover{
+  background:rgba(0,255,0,0.07);
+
+  box-shadow:var(--glow-sm);
+}
+
+/* DIVIDER */
+
+.divider{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  margin:2px 0 14px;
+}
+
+.divider-line{
+  flex:1;
+
+  height:1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      var(--muted),
+      transparent
+    );
+}
+
+.divider-icon{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+
+  gap:1px;
+
+  pointer-events:none;
+  user-select:none;
+}
+
+.arrow{
+  font-family:'Share Tech Mono', monospace;
+
+  font-size:12px;
+
+  color:var(--accent);
+
+  opacity:0.25;
+
+  line-height:1;
+
+  transition:
+    opacity .2s,
+    text-shadow .2s;
+}
+
+.arrow.active{
+  opacity:1;
+  text-shadow:var(--glow-sm);
+}
+
+/* FORMULA */
+
+.formula-box{
+  background:#000;
+
+  border:1px solid #0d2b0d;
+
+  border-left:2px solid var(--accent);
+
+  border-radius:6px;
+
+  padding:10px;
+
+  margin-top:4px;
+
+  box-shadow:
+    inset 0 0 20px rgba(0,255,0,0.03);
+
+  overflow:auto;
+}
+
+.formula-label{
+  font-size:9px;
+
+  letter-spacing:2px;
+
+  text-transform:uppercase;
+
+  color:var(--dim);
+
+  font-family:'Share Tech Mono', monospace;
+
+  margin-bottom:6px;
+}
+
+.formula-text{
+  font-family:'Share Tech Mono', monospace;
+
+  font-size:12px;
+
+  color:var(--accent2);
+
+  line-height:1.5;
+
+  white-space:pre-wrap;
+
+  word-break:break-word;
+
+  text-shadow:
+    0 0 8px rgba(0,255,0,0.4);
+}
+
+/* RESET BUTTON */
+
+.btn-reset{
+  width:100%;
+
+  margin-top:14px;
+
+  padding:10px;
+
+  background:transparent;
+
+  border:1px solid var(--accent2);
+
+  border-radius:6px;
+
+  color:var(--accent2);
+
+  font-family:'Share Tech Mono', monospace;
+
+  font-size:11px;
+
+  letter-spacing:2px;
+
+  text-transform:uppercase;
+
+  cursor:pointer;
+
+  transition:all .2s;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+
+.btn-reset:hover{
+  background:rgba(0,255,0,0.07);
+
+  border-color:var(--accent);
+
+  color:var(--accent);
+
+  box-shadow:var(--glow-sm);
+
+  text-shadow:
+    0 0 8px rgba(0,255,0,0.6);
+}
+
+/* FOOTER */
+
+.footer{
+  text-align:center;
+
+  margin-top:10px;
+
+  font-size:11px;
+
+  font-family:'Share Tech Mono', monospace;
+
+  color:var(--dim);
+
+  letter-spacing:.5px;
+
+  line-height:1.6;
+}
+
+.footer a{
+  color:var(--accent);
+
+  text-decoration:none;
+
+  text-shadow:
+    0 0 8px rgba(0,255,0,0.5);
+
+  transition:text-shadow .2s;
+}
+
+.footer a:hover{
+  text-shadow:var(--glow);
+}
+
+/* FLASH */
+
+@keyframes flashGreen{
+  0%{
+    background:rgba(0,255,0,0.1);
+    box-shadow:var(--glow);
+  }
+  100%{
+    background:#000;
+    box-shadow:none;
+  }
+}
+
+.flash-green{
+  animation:flashGreen .5s ease;
+}
+
+/* MOBILE */
+
+@media (max-height:700px){
+
+  body{
+    align-items:flex-start;
+  }
+
+  .container{
+    margin-top:8px;
+    margin-bottom:8px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <div class="label">
+      DDC Toolbox · Filter Calculator
+    </div>
+
+    <h1>
+      Q <span>↔</span> BW
+    </h1>
+
+    <div class="subtitle">
+      Quality Factor / Bandwidth Converter
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <!-- Q -->
+
+    <div class="field-group">
+
+      <div class="field-label">
+
+        <span class="name">
+          Q — Quality Factor
+        </span>
+
+        <span class="full">
+          value
+        </span>
+
+      </div>
+
+      <div class="input-wrap">
+
+        <input
+          type="number"
+          id="q-input"
+          placeholder="0.000000"
+          step="0.01"
+          min="0.001"
+          inputmode="decimal"
+        >
+
+        <button
+          class="copy-btn"
+          data-copy="q-input"
+        >
+          COPY
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- DIVIDER -->
+
+    <div class="divider">
+
+      <div class="divider-line"></div>
+
+      <div class="divider-icon">
+        <span class="arrow" id="arrow-up">▲</span>
+        <span class="arrow" id="arrow-down">▼</span>
+      </div>
+
+      <div class="divider-line"></div>
+
+    </div>
+
+    <!-- BW -->
+
+    <div class="field-group">
+
+      <div class="field-label">
+
+        <span class="name">
+          BW — Bandwidth
+        </span>
+
+        <span class="full">
+          octaves
+        </span>
+
+      </div>
+
+      <div class="input-wrap">
+
+        <input
+          type="number"
+          id="bw-input"
+          placeholder="0.000000"
+          step="0.01"
+          min="0.001"
+          inputmode="decimal"
+        >
+
+        <button
+          class="copy-btn"
+          data-copy="bw-input"
+        >
+          COPY
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- FORMULA -->
+
+    <div class="formula-box">
+
+      <div class="formula-label">
+        Fórmula activa
+      </div>
+
+      <div
+        class="formula-text"
+        id="formula-display"
+      >
+Ingresa Q o BW para calcular
+      </div>
+
+    </div>
+
+    <!-- RESET -->
+
+    <button
+      class="btn-reset"
+      id="btn-reset"
+    >
+      <span>↺</span>
+      <span>RESET</span>
+    </button>
+
+  </div>
+
+  <!-- FOOTER -->
+
+  <div class="footer">
+
+    Basado en el código fuente de DDCToolbox · BwCalculator.cpp
+
+    <br>
+
+    Hecho por
+
+    <a
+      href="https://t.me/NainrousRC_THG"
+      target="_blank"
+    >
+      NainrousRC
+    </a>
+
+  </div>
+
+</div>
+
+<script>
+
+const qInput =
+  document.getElementById('q-input');
+
+const bwInput =
+  document.getElementById('bw-input');
+
+const formulaDisplay =
+  document.getElementById('formula-display');
+
+const arrowUp =
+  document.getElementById('arrow-up');
+
+const arrowDown =
+  document.getElementById('arrow-down');
+
+const btnReset =
+  document.getElementById('btn-reset');
+
+let lockQ = false;
+let lockBW = false;
+
+/* ROUND */
+
+function round6(x){
+  return Math.round(x * 1000000) / 1000000;
+}
+
+/* Q -> BW */
+
+function qToBW(q){
+
+  const A =
+    (2 * q * q + 1)
+    /
+    (2 * q * q);
+
+  const BW =
+    Math.log(
+      A + Math.sqrt(A * A - 1)
+    )
+    /
+    Math.log(2);
+
+  return round6(BW);
+}
+
+/* BW -> Q */
+
+function bwToQ(bw){
+
+  const q =
+    Math.pow(2, bw * 0.5)
+    /
+    (Math.pow(2, bw) - 1);
+
+  return round6(q);
+}
+
+/* FLASH */
+
+function flash(el){
+
+  el.classList.remove('flash-green');
+
+  void el.offsetWidth;
+
+  el.classList.add('flash-green');
+}
+
+/* ARROWS */
+
+function setArrow(dir){
+
+  arrowUp.classList.toggle(
+    'active',
+    dir === 'up'
+  );
+
+  arrowDown.classList.toggle(
+    'active',
+    dir === 'down'
+  );
+}
+
+/* Q INPUT */
+
+qInput.addEventListener('input', () => {
+
+  if(lockQ) return;
+
+  const q =
+    parseFloat(qInput.value);
+
+  if(isNaN(q) || q <= 0){
+
+    bwInput.value = '';
+
+    formulaDisplay.textContent =
+      'Ingresa Q o BW para calcular';
+
+    setArrow(null);
+
+    return;
+  }
+
+  lockBW = true;
+
+  const bw = qToBW(q);
+
+  bwInput.value = bw;
+
+  flash(bwInput);
+
+  setArrow('down');
+
+  const A =
+    round6(
+      (2*q*q+1)/(2*q*q)
+    );
+
+  formulaDisplay.textContent =
+`A  = (2·${q}²+1) / (2·${q}²) = ${A}
+
+BW = log₂(A + √(A²−1)) = ${bw}`;
+
+  lockBW = false;
+});
+
+/* BW INPUT */
+
+bwInput.addEventListener('input', () => {
+
+  if(lockBW) return;
+
+  const bw =
+    parseFloat(bwInput.value);
+
+  if(isNaN(bw) || bw <= 0){
+
+    qInput.value = '';
+
+    formulaDisplay.textContent =
+      'Ingresa Q o BW para calcular';
+
+    setArrow(null);
+
+    return;
+  }
+
+  lockQ = true;
+
+  const q =
+    bwToQ(bw);
+
+  qInput.value = q;
+
+  flash(qInput);
+
+  setArrow('up');
+
+  const num =
+    Math.pow(2, bw * 0.5)
+    .toFixed(6);
+
+  const den =
+    (
+      Math.pow(2, bw) - 1
+    )
+    .toFixed(6);
+
+  formulaDisplay.textContent =
+`Q  = 2^(${bw}/2) / (2^${bw}−1)
+
+Q  = ${num} / ${den}
+
+Q  = ${q}`;
+
+  lockQ = false;
+});
+
+/* COPY BUTTONS */
+
+document
+.querySelectorAll('.copy-btn')
+.forEach(btn => {
+
+  btn.addEventListener('click',
+    async () => {
+
+    const input =
+      document.getElementById(
+        btn.dataset.copy
+      );
+
+    if(!input.value) return;
+
+    try{
+
+      await navigator.clipboard
+      .writeText(input.value);
+
+      const old =
+        btn.textContent;
+
+      btn.textContent =
+        'COPIED';
+
+      setTimeout(() => {
+
+        btn.textContent = old;
+
+      }, 1200);
+
+    }catch(err){
+
+      btn.textContent =
+        'ERROR';
+
+      setTimeout(() => {
+
+        btn.textContent = 'COPY';
+
+      }, 1200);
+    }
+
+  });
+
+});
+
+/* RESET */
+
+btnReset.addEventListener('click', () => {
+
+  qInput.value = '';
+
+  bwInput.value = '';
+
+  formulaDisplay.textContent =
+    'Ingresa Q o BW para calcular';
+
+  arrowUp.classList.remove('active');
+
+  arrowDown.classList.remove('active');
+
+  qInput.focus();
+});
+
+</script>
+
+</body>
+</html>
